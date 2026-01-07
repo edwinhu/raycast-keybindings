@@ -1,0 +1,112 @@
+raycast-keybindings/
+│
+├── src/
+│   ├── index.tsx
+│   │   └── Main Raycast command component
+│   │       - Loads keybindings from both sources
+│   │       - Displays searchable list with sections
+│   │       - Provides copy-to-clipboard actions
+│   │       - Error handling and empty states
+│   │
+│   └── lib/
+│       ├── parseAerospace.ts
+│       │   └── Parses TOML from ~/.config/aerospace/aerospace.toml
+│       │       - Extracts [mode.main.binding] section
+│       │       - Converts to Keybinding[] format
+│       │       - Handles missing files gracefully
+│       │
+│       └── getRaycastKeybindings.ts
+│           └── Scans Raycast extensions directory
+│               - Reads manifest.json from each extension
+│               - Extracts command information
+│               - Returns formatted keybindings
+│
+├── Configuration Files
+│   ├── package.json
+│   │   └── Dependencies, scripts, metadata
+│   ├── tsconfig.json
+│   │   └── TypeScript compiler options
+│   └── .eslintrc.json
+│       └── Linting configuration
+│
+├── Documentation
+│   ├── README.md
+│   │   └── Feature overview, architecture, troubleshooting
+│   ├── INSTALL.md
+│   │   └── Installation steps, testing, debugging
+│   ├── QUICKSTART.md
+│   │   └── 3-minute setup guide
+│   └── CONFIG_EXAMPLES.md
+│       └── Example configurations
+│
+├── .gitignore
+│   └── Standard Node.js ignores
+│
+└── dist/ (after running npm run build)
+    └── Built extension ready for Raycast
+
+Data Flow:
+═════════
+
+1. User opens Raycast → Calls "Search Keybindings" command
+2. index.tsx loads on startup:
+   - Calls parseAerospaceKeybindings() 
+   - Calls getRaycastKeybindings()
+3. Both parsers read config files from home directory
+4. Keybindings are merged, sorted, and displayed
+5. User can search, select, and copy keybindings
+6. Copy action uses Raycast Clipboard API
+7. Success toast shown to user
+
+Dependencies:
+═════════════
+
+Production:
+  @raycast/api ^1.60.0   - Raycast extension API
+  @iarna/toml ^2.2.5    - TOML parser for Aerospace config
+  react ^18.2.0         - UI library
+
+Development:
+  typescript 5.1.3       - Type checking
+  @types/react 18.2.14   - React types
+  @types/node 20.3.1     - Node.js types
+  eslint ^8.42.0        - Code linting
+  @raycast/eslint-config - Raycast linting rules
+
+Implementation Details:
+═══════════════════════
+
+Aerospace Parser:
+  - Uses @iarna/toml library
+  - Reads TOML file from filesystem
+  - Extracts config.mode?.main?.binding object
+  - Converts to AerospaceKeybinding[] format
+  - Returns empty array if file missing
+
+Raycast Parser:
+  - Scans ~/.config/raycast/extensions/ directory
+  - Reads manifest.json from each extension
+  - Extracts .commands[] array
+  - Converts to RaycastKeybinding[] format
+  - Handles missing extensions gracefully
+
+UI Component:
+  - React functional component with hooks
+  - useState for loading state and keybindings
+  - useEffect for initial data loading
+  - Raycast List component with sections
+  - ActionPanel with copy actions
+  - Toast notifications for feedback
+
+Error Handling:
+  - Missing files: Skip gracefully, show only available
+  - Parse errors: Log error, return empty array
+  - No results: Show helpful empty state
+  - User-facing errors: Display toast messages
+
+Search Functionality:
+  - Raycast List provides built-in search
+  - Searches across title, subtitle, description
+  - Works on command names, descriptions, keys
+  - Case-insensitive by default
+  - Real-time filtering as user types

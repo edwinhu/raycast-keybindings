@@ -1,0 +1,20 @@
+{
+  "commands": [
+    {
+      "name": "search-files",
+      "title": "Search Files",
+      "description": "Search for files in your project"
+    },
+    {
+      "name": "open-terminal",
+      "title": "Open Terminal",
+      "description": "Open terminal in current directory"
+    },
+    {
+      "name": "copy-path",
+      "title": "Copy Path",
+      "description": "Copy the path of a file"
+    }
+  ],
+  "preferences": []
+}
